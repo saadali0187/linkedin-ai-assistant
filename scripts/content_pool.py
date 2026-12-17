@@ -153,4 +153,4 @@ POSTS = [
     "The skill that ages best in this industry isn't a specific language or framework -- it's the ability to read someone else's code and understand what it's actually doing.",
 ]
 
-FOLLOW_CTA = "Follow Saad Ali"
+FOLLOW_CTA = "Follow Saad Ali for more senior-engineer takes on code, architecture, and shipping real software."

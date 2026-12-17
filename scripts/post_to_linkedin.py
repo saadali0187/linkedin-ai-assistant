@@ -23,6 +23,7 @@ State:
 
 import json
 import os
+import re
 import sys
 import tempfile
 
@@ -38,6 +39,47 @@ DESIGN_HISTORY_FILE = os.path.join(STATE_DIR, "design_history.json")
 
 UGC_POSTS_URL = "https://api.linkedin.com/v2/ugcPosts"
 REGISTER_UPLOAD_URL = "https://api.linkedin.com/v2/assets?action=registerUpload"
+
+# Maps a topic keyword (matched as a whole word/token against the post's
+# topic + headline + body) to a LinkedIn hashtag, so posts are discoverable
+# to people outside the current follower base, not just the existing
+# network. Falls back to a couple of generic tags if nothing specific hits.
+_HASHTAG_KEYWORDS = [
+    (r"css", "#CSS"),
+    (r"html", "#HTML"),
+    (r"javascript", "#JavaScript"),
+    (r"typescript", "#TypeScript"),
+    (r"react", "#ReactJS"),
+    (r"c#", "#CSharp"),
+    (r"\.net|dotnet", "#DotNet"),
+    (r"\bsql\b", "#SQL"),
+    (r"database", "#DatabaseDesign"),
+    (r"\bapi\b", "#APIDesign"),
+    (r"backend", "#BackendDevelopment"),
+    (r"frontend", "#FrontendDevelopment"),
+    (r"\bai\b|artificial intelligence|machine learning|\bllm\b", "#ArtificialIntelligence"),
+    (r"security|cyber", "#CyberSecurity"),
+    (r"cloud", "#CloudComputing"),
+    (r"\bgit\b|github", "#Git"),
+    (r"architecture", "#SoftwareArchitecture"),
+    (r"productiv", "#DeveloperProductivity"),
+    (r"debug", "#Debugging"),
+    (r"accessib", "#Accessibility"),
+]
+_GENERIC_HASHTAGS = ["#SoftwareEngineering", "#WebDevelopment"]
+
+
+def generate_hashtags(content: dict) -> list[str]:
+    text = f"{content['topic']} {content['headline']} {content['body']}".lower()
+    matched = [tag for pattern, tag in _HASHTAG_KEYWORDS if re.search(pattern, text)]
+    # Dedupe while preserving order (a post can match the same tag twice).
+    matched = list(dict.fromkeys(matched))[:4]
+    for generic in _GENERIC_HASHTAGS:
+        if len(matched) >= 5:
+            break
+        if generic not in matched:
+            matched.append(generic)
+    return matched[:5]
 
 
 def read_index(state_file: str) -> int:
@@ -131,7 +173,8 @@ def main() -> None:
 
     history = read_history(DESIGN_HISTORY_FILE)
     content = get_post_content(history)
-    caption = f"{content['headline']}\n\n{content['body']}\n\n{FOLLOW_CTA}"
+    hashtags = generate_hashtags(content)
+    caption = f"{content['headline']}\n\n{content['body']}\n\n{FOLLOW_CTA}\n\n{' '.join(hashtags)}"
 
     asset_urn = None
     concept = None
