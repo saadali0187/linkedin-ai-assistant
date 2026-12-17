@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "topic": "fallback",
+    "headline": "Branch names and commit messages are documentation. 'fix stuff' tells the next engineer --",
+    "visual_concept": "dashboard"
+  }
+]
