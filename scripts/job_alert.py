@@ -54,6 +54,7 @@ import sys
 import xml.etree.ElementTree as ET
 from email.mime.text import MIMEText
 from html import unescape
+from urllib.parse import parse_qs, urlparse
 
 import requests
 
@@ -174,6 +175,18 @@ def _is_scam(title: str, description: str) -> bool:
     return any(p.search(text) for p in _SCAM_PATTERNS)
 
 
+def _resolve_remoteok_link(url: str) -> str:
+    """RemoteOK wraps some listings' URLs in a `/premium?skip_url=...`
+    interstitial that upsells a paid plan before redirecting -- it's
+    RemoteOK's own upsell page, not a scam job. Unwrap it so the digest
+    links straight to the real listing."""
+    parsed = urlparse(url)
+    if parsed.path != "/premium":
+        return url
+    skip_url = parse_qs(parsed.query).get("skip_url", [None])[0]
+    return skip_url or url
+
+
 def fetch_remoteok() -> list[dict]:
     headers = {"User-Agent": "Mozilla/5.0 (compatible; job-alert/1.0)"}
     response = requests.get(REMOTEOK_URL, headers=headers, timeout=30)
@@ -189,7 +202,7 @@ def fetch_remoteok() -> list[dict]:
                 "title": item.get("position", ""),
                 "company": item.get("company", "Unknown company"),
                 "location": "Remote",
-                "link": item.get("url", ""),
+                "link": _resolve_remoteok_link(item.get("url", "")),
                 "description": _strip_html(item.get("description", "")),
             }
         )
