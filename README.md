@@ -1,37 +1,20 @@
-# LinkedIn Auto-Post + Job Alert
+# LinkedIn Auto-Post
 
-Two independent automations, both using official/public APIs (no scraping,
-no bots that violate LinkedIn's terms, no unsolicited auto-messaging):
+Posts 2x/day to your LinkedIn feed via LinkedIn's official Share API (no
+scraping, no bots that violate LinkedIn's terms, no unsolicited
+auto-messaging). Each run asks Claude (`scripts/content_generator.py`) for a
+fresh topic, headline, and caption in a senior-engineer voice, checked
+against `state/design_history.json` so a topic never repeats. Each caption
+ends with "Follow Saad Ali" (`FOLLOW_CTA`). Each post also gets a polished
+image card generated automatically from that text (`scripts/generate_image.py`)
+— a random dark/professional color palette plus one of several visual
+layouts (glass card, abstract geometric, editorial typography, neon grid,
+code editor, dashboard), so the color and layout are different every time
+instead of one fixed template. If the Claude API call fails for any reason,
+it falls back to the pre-written posts in `scripts/content_pool.py` so the
+daily post never silently breaks.
 
-1. **`post_linkedin.yml`** — posts 2x/day to your LinkedIn feed via LinkedIn's
-   official Share API. Each run asks Claude (`scripts/content_generator.py`)
-   for a fresh topic, headline, and caption in a senior-engineer voice,
-   checked against `state/design_history.json` so a topic never repeats.
-   Each caption ends with "Follow Saad Ali" (`FOLLOW_CTA`). Each post also
-   gets a polished image card generated automatically from that text
-   (`scripts/generate_image.py`) — a random dark/professional color palette
-   plus one of several visual layouts (glass card, abstract geometric,
-   editorial typography, neon grid, code editor, dashboard), so the color
-   and layout are different every time instead of one fixed template. If the
-   Claude API call fails for any reason, it falls back to the pre-written
-   posts in `scripts/content_pool.py` so the daily post never silently
-   breaks.
-2. **`job_alert.yml`** — once a day, emails you a digest of Frontend
-   Developer / JavaScript / HTML / CSS / C# / .NET / MS SQL jobs. Pulls
-   from **We Work Remotely** only (free, no signup) — Jooble, RemoteOK,
-   and JSearch were all disabled by request after returning too many
-   irrelevant or pay-to-apply scam listings even with relevance filtering
-   (see `scripts/job_alert.py` module docstring), and the camera/CCTV
-   monitoring category was dropped entirely by request. This means the
-   digest no longer covers Pakistan on-site roles or LinkedIn/Indeed/
-   Glassdoor postings (JSearch was the only key-less-of-scraping way to
-   get those — actually scraping those sites would violate their terms of
-   service and risk an account ban, which this project deliberately
-   avoids). All three disabled fetchers are still defined in the module in
-   case any of them are worth re-enabling later. No auto-apply — you
-   review the digest and apply (and send your own CV) yourself.
-
-Both run on GitHub Actions, so your PC doesn't need to be on.
+Runs on GitHub Actions, so your PC doesn't need to be on.
 
 ---
 
@@ -74,27 +57,22 @@ This opens your browser to log into LinkedIn and approve access, then prints
 Sign up / log in at https://console.anthropic.com, create an API key, and
 copy it. This powers the daily topic/headline/caption generation — usage is
 tiny (one short request per post) so cost is a few cents a month at most.
+If you'd rather not set this up, leave the secret unset — the workflow
+falls back to the free pre-written post pool automatically.
 
-### 5. Create a Gmail App Password
-1. Turn on 2-Step Verification on your Google account (if not already on).
-2. Go to https://myaccount.google.com/apppasswords and create an app password.
-3. Use that (not your normal Gmail password) for `GMAIL_APP_PASSWORD`.
-
-### 6. Add GitHub repo secrets
+### 4. Add GitHub repo secrets
 In your repo: **Settings -> Secrets and variables -> Actions -> New repository secret**.
 Add:
 | Secret | Value |
 |---|---|
 | `LINKEDIN_ACCESS_TOKEN` | from step 3 |
 | `LINKEDIN_PERSON_URN` | from step 3 |
-| `ANTHROPIC_API_KEY` | from step 3b |
-| `GMAIL_ADDRESS` | your Gmail address |
-| `GMAIL_APP_PASSWORD` | from step 5 |
+| `ANTHROPIC_API_KEY` | from step 3b (optional) |
 
-### 7. Enable the workflows
-Go to the **Actions** tab of your repo and enable workflows if prompted.
-You can also trigger each one manually via **Run workflow** to test before
-waiting for the schedule.
+### 5. Enable the workflow
+Go to the **Actions** tab of your repo and enable it if prompted. You can
+also trigger it manually via **Run workflow** to test before waiting for the
+schedule.
 
 ---
 
@@ -112,15 +90,9 @@ waiting for the schedule.
   topic and the image avoids repeating the last layout back-to-back.
 - **Post times**: edit the `cron` lines in `.github/workflows/post_linkedin.yml`
   (times are in UTC; PKT = UTC+5).
-- **Job search terms**: with only We Work Remotely active, edit
-  `FRONTEND_MATCH_KEYWORDS` in `.github/workflows/job_alert.yml` to control
-  what counts as a relevant match.
 
 ## Notes
 
-- LinkedIn auto-apply bots (and auto-messaging bots) are against LinkedIn's
-  terms and risk account bans — that's why this only does *alerts* (email),
-  with applying left to you.
 - The LinkedIn posting here uses LinkedIn's own official API with your
   consent (OAuth), so it does not violate their terms the way scraping/browser
   bots would.
