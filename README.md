@@ -4,13 +4,18 @@ Two independent automations, both using official/public APIs (no scraping,
 no bots that violate LinkedIn's terms, no unsolicited auto-messaging):
 
 1. **`post_linkedin.yml`** — posts 2x/day to your LinkedIn feed via LinkedIn's
-   official Share API, rotating through pre-written, senior-voice posts in
-   `scripts/content_pool.py`. Each caption ends with "Follow Saad Ali"
-   (`FOLLOW_CTA`). Each post also gets a polished, on-brand image card
-   generated automatically from its text (`scripts/generate_image.py`) — one
-   consistent dark background (`THEME`), an elevated card in a lighter shade
-   of that same tone (no white), and a "Follow Saad Ali" signature line
-   tinted as a shade of the background color — no manual artwork needed.
+   official Share API. Each run asks Claude (`scripts/content_generator.py`)
+   for a fresh topic, headline, and caption in a senior-engineer voice,
+   checked against `state/design_history.json` so a topic never repeats.
+   Each caption ends with "Follow Saad Ali" (`FOLLOW_CTA`). Each post also
+   gets a polished image card generated automatically from that text
+   (`scripts/generate_image.py`) — a random dark/professional color palette
+   plus one of several visual layouts (glass card, abstract geometric,
+   editorial typography, neon grid, code editor, dashboard), so the color
+   and layout are different every time instead of one fixed template. If the
+   Claude API call fails for any reason, it falls back to the pre-written
+   posts in `scripts/content_pool.py` so the daily post never silently
+   breaks.
 2. **`job_alert.yml`** — once a day, emails you a digest split into two
    sections: (a) Frontend Developer / JavaScript / HTML / CSS / C# / .NET /
    MS SQL jobs in Pakistan, and (b) camera/CCTV monitoring jobs, both in
@@ -61,6 +66,11 @@ This opens your browser to log into LinkedIn and approve access, then prints
 > The token expires after ~60 days — just re-run this script and update the
 > GitHub secret when that happens.
 
+### 3b. Get an Anthropic API key (for daily post content)
+Sign up / log in at https://console.anthropic.com, create an API key, and
+copy it. This powers the daily topic/headline/caption generation — usage is
+tiny (one short request per post) so cost is a few cents a month at most.
+
 ### 4. Get a free Jooble API key
 Sign up at https://jooble.org/api/about — takes a minute, gives you an API key
 by email.
@@ -82,6 +92,7 @@ Add:
 |---|---|
 | `LINKEDIN_ACCESS_TOKEN` | from step 3 |
 | `LINKEDIN_PERSON_URN` | from step 3 |
+| `ANTHROPIC_API_KEY` | from step 3b |
 | `JOOBLE_API_KEY` | from step 4 |
 | `RAPIDAPI_KEY` | from step 4b (optional — leave unset to skip JSearch) |
 | `GMAIL_ADDRESS` | your Gmail address |
@@ -96,12 +107,16 @@ waiting for the schedule.
 
 ## Customizing
 
-- **Post content**: edit `scripts/content_pool.py` — add/remove/reorder posts
-  (`POSTS`) any time, the rotation just keeps going. The follow
-  call-to-action text lives in `FOLLOW_CTA` in the same file.
-- **Post image branding**: `FOLLOW_TEXT` / `THEME` at the top of
-  `scripts/generate_image.py` control the signature line text and the
-  single background color used on every card.
+- **Post content**: generated fresh every run by `scripts/content_generator.py`
+  — edit `SYSTEM_PROMPT` there to change voice, topic areas, or length. The
+  follow call-to-action text lives in `FOLLOW_CTA` in `scripts/content_pool.py`
+  (also the fallback post list if the Claude API call ever fails).
+- **Post image branding**: `FOLLOW_TEXT` at the top of
+  `scripts/generate_image.py` controls the signature line text. Colors are
+  randomized per post (`_random_theme()`); layouts rotate through `CONCEPTS`.
+- **Design history**: `state/design_history.json` tracks every topic,
+  headline, and image layout already used, so Claude avoids repeating a
+  topic and the image avoids repeating the last layout back-to-back.
 - **Post times**: edit the `cron` lines in `.github/workflows/post_linkedin.yml`
   (times are in UTC; PKT = UTC+5).
 - **Job search terms**: edit `JOB_KEYWORDS` / `JOB_LOCATIONS` (primary skills,

@@ -31,6 +31,7 @@ jobs:
         env:
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           WITH_IMAGE: ${{ github.event_name != 'workflow_dispatch' && 'true' || github.event.inputs.with_image }}
         run: python post_to_linkedin.py
 
@@ -38,7 +39,7 @@ jobs:
         run: |
           git config user.name "linkedin-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add state/post_index.txt
-          git diff --cached --quiet || git commit -m "chore: advance post index"
+          git add state/post_index.txt state/design_history.json
+          git diff --cached --quiet || git commit -m "chore: advance post history"
           git pull --rebase origin main
           git push

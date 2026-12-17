@@ -1,30 +1,40 @@
-"""Posts the next item from content_pool.POSTS to LinkedIn using the official
-LinkedIn API (UGC Posts endpoint, w_member_social scope). An image card is
-generated automatically from the post text (see generate_image.py) and
-attached -- no manual artwork needed.
+"""Posts a fresh, Claude-generated insight to LinkedIn using the official
+LinkedIn API (UGC Posts endpoint, w_member_social scope). An on-brand image
+card is generated automatically (see generate_image.py) and attached -- no
+manual artwork needed.
 
 Required environment variables:
     LINKEDIN_ACCESS_TOKEN  - OAuth access token with w_member_social scope
     LINKEDIN_PERSON_URN    - e.g. "urn:li:person:AbCdEfGhIj"
+    ANTHROPIC_API_KEY      - used to generate a fresh topic/headline/body
 
 Optional:
     WITH_IMAGE  - "false" to post text-only. Defaults to "true".
 
 State:
-    state/post_index.txt   - index of the next text post to publish (rotates)
+    state/design_history.json - topics, headlines, and image concepts
+                                 already used, so Claude never repeats a
+                                 topic and the image layout doesn't repeat
+                                 back-to-back.
+    state/post_index.txt      - only touched as a fallback if the Claude API
+                                 call fails, so a Claude outage never blocks
+                                 the daily post.
 """
 
+import json
 import os
 import sys
 import tempfile
 
 import requests
 
+from content_generator import generate_content
 from content_pool import FOLLOW_CTA, POSTS
 from generate_image import generate_post_image
 
 STATE_DIR = os.path.join(os.path.dirname(__file__), "..", "state")
 POST_STATE_FILE = os.path.join(STATE_DIR, "post_index.txt")
+DESIGN_HISTORY_FILE = os.path.join(STATE_DIR, "design_history.json")
 
 UGC_POSTS_URL = "https://api.linkedin.com/v2/ugcPosts"
 REGISTER_UPLOAD_URL = "https://api.linkedin.com/v2/assets?action=registerUpload"
@@ -42,6 +52,19 @@ def write_index(state_file: str, index: int) -> None:
     os.makedirs(os.path.dirname(state_file), exist_ok=True)
     with open(state_file, "w") as f:
         f.write(str(index))
+
+
+def read_history(history_file: str) -> list[dict]:
+    if not os.path.exists(history_file):
+        return []
+    with open(history_file, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write_history(history_file: str, history: list[dict]) -> None:
+    os.makedirs(os.path.dirname(history_file), exist_ok=True)
+    with open(history_file, "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=2)
 
 
 def upload_image(access_token: str, person_urn: str, image_path: str) -> str:
@@ -86,20 +109,39 @@ def upload_image(access_token: str, person_urn: str, image_path: str) -> str:
     return asset_urn
 
 
+def get_post_content(history: list[dict]) -> dict:
+    """Generates fresh content via Claude; falls back to the static
+    content_pool rotation if the API call fails, so a Claude outage never
+    blocks the daily post."""
+    used_topics = [{"topic": h["topic"], "headline": h["headline"]} for h in history[-50:]]
+    try:
+        return generate_content(used_topics)
+    except Exception as exc:
+        print(f"Content generation failed, falling back to content pool: {exc}", file=sys.stderr)
+        post_index = read_index(POST_STATE_FILE) % len(POSTS)
+        insight = POSTS[post_index]
+        write_index(POST_STATE_FILE, post_index + 1)
+        return {"topic": "fallback", "headline": insight[:90], "body": insight}
+
+
 def main() -> None:
     access_token = os.environ["LINKEDIN_ACCESS_TOKEN"]
     person_urn = os.environ["LINKEDIN_PERSON_URN"]
     want_image = os.environ.get("WITH_IMAGE", "true").lower() == "true"
 
-    post_index = read_index(POST_STATE_FILE) % len(POSTS)
-    insight = POSTS[post_index]
-    caption = f"{insight}\n\n{FOLLOW_CTA}"
+    history = read_history(DESIGN_HISTORY_FILE)
+    content = get_post_content(history)
+    caption = f"{content['headline']}\n\n{content['body']}\n\n{FOLLOW_CTA}"
 
     asset_urn = None
+    concept = None
     if want_image:
+        last_concept = history[-1]["visual_concept"] if history else None
         with tempfile.TemporaryDirectory() as tmp_dir:
             image_path = os.path.join(tmp_dir, "post.png")
-            generate_post_image(insight, image_path)
+            concept = generate_post_image(
+                content["headline"], content["body"], image_path, avoid_concept=last_concept
+            )
             asset_urn = upload_image(access_token, person_urn, image_path)
 
     share_content = {
@@ -128,8 +170,12 @@ def main() -> None:
         print(f"LinkedIn post failed: {response.status_code} {response.text}", file=sys.stderr)
         sys.exit(1)
 
-    print(f"Posted index {post_index} (image={asset_urn is not None}): {insight[:60]}...")
-    write_index(POST_STATE_FILE, post_index + 1)
+    print(f"Posted (topic={content['topic']!r}, concept={concept}): {content['headline']}")
+
+    history.append(
+        {"topic": content["topic"], "headline": content["headline"], "visual_concept": concept}
+    )
+    write_history(DESIGN_HISTORY_FILE, history)
 
 
 if __name__ == "__main__":
