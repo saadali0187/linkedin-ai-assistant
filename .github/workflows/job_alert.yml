@@ -23,5 +23,4 @@ jobs:
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           FRONTEND_MATCH_KEYWORDS: "frontend,javascript,html,css,react,c#,.net,asp.net,sql server,mssql"
-          CAMERA_MATCH_KEYWORDS: "cctv,surveillance camera,security camera,camera operator,video surveillance,camera monitoring"
         run: python job_alert.py

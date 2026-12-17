@@ -21,37 +21,22 @@ Sources:
 
 Coverage note: with Jooble, RemoteOK, and JSearch all disabled, We Work
 Remotely -- a remote-tech-jobs board -- is the only source left. It almost
-never carries Pakistan on-site roles, LinkedIn/Indeed/Glassdoor listings, or
-camera/CCTV monitoring jobs, so in practice the "Camera / CCTV Monitoring"
-section of the digest will typically come back empty and the "Frontend
-Developer" section will only surface remote-friendly tech roles. This is an
+never carries Pakistan on-site roles or LinkedIn/Indeed/Glassdoor listings,
+so the digest only surfaces remote-friendly tech roles. This is an
 intentional tradeoff the user made for a smaller, cleaner set of results
 over broader but noisier coverage -- not a bug.
 
-Searches two independent categories and lists each in its own section of the
-digest: your primary skill set, and camera/CCTV monitoring roles (both in
-Pakistan and worldwide remote).
+Searches your primary skill set only -- the camera/CCTV monitoring category
+was dropped by request (user isn't looking for that kind of role).
 
 Required environment variables:
     GMAIL_ADDRESS      - sender + recipient Gmail address
     GMAIL_APP_PASSWORD - Gmail App Password (not your normal password)
 
 Optional:
-    JOB_KEYWORDS            - unused while Jooble/JSearch are disabled, kept
-                              for when they're re-enabled. Default:
-                              "Frontend Developer JavaScript HTML CSS C# .NET MS SQL"
-    JOB_LOCATIONS           - unused while Jooble/JSearch are disabled.
-                              Comma-separated, default: "Pakistan"
     FRONTEND_MATCH_KEYWORDS - comma-separated, used to filter WWR listings,
                               default:
                               "frontend,javascript,html,css,react,c#,.net,asp.net,sql server,mssql"
-    CAMERA_JOB_KEYWORDS     - unused while Jooble/JSearch are disabled.
-                              Default: "CCTV Monitoring Camera Operator Remote Surveillance Security Monitoring"
-    CAMERA_JOB_LOCATIONS    - unused while Jooble/JSearch are disabled.
-                              Comma-separated, default: "Pakistan,Remote"
-    CAMERA_MATCH_KEYWORDS   - comma-separated, used to filter WWR listings,
-                              default:
-                              "cctv,surveillance camera,security camera,camera operator,video surveillance,camera monitoring"
     ALERT_TO       - recipient email, defaults to GMAIL_ADDRESS
 """
 
@@ -324,18 +309,9 @@ def main() -> None:
         ).split(",")
         if k.strip()
     ]
-    camera_match_keywords = [
-        k.strip().lower()
-        for k in os.environ.get(
-            "CAMERA_MATCH_KEYWORDS",
-            "cctv,surveillance camera,security camera,camera operator,video surveillance,camera monitoring",
-        ).split(",")
-        if k.strip()
-    ]
 
     categorized_jobs = [
         ("Frontend Developer", fetch_category("Frontend Developer", frontend_match_keywords)),
-        ("Camera / CCTV Monitoring", fetch_category("Camera / CCTV Monitoring", camera_match_keywords)),
     ]
 
     body = build_email_body(categorized_jobs)

@@ -16,22 +16,20 @@ no bots that violate LinkedIn's terms, no unsolicited auto-messaging):
    Claude API call fails for any reason, it falls back to the pre-written
    posts in `scripts/content_pool.py` so the daily post never silently
    breaks.
-2. **`job_alert.yml`** — once a day, emails you a digest split into two
-   sections: (a) Frontend Developer / JavaScript / HTML / CSS / C# / .NET /
-   MS SQL jobs, and (b) camera/CCTV monitoring jobs. Pulls from **We Work
-   Remotely** only (free, no signup) — Jooble, RemoteOK, and JSearch were
-   all disabled by request after returning too many irrelevant or
-   pay-to-apply scam listings even with relevance filtering (see
-   `scripts/job_alert.py` module docstring). This means the digest no
-   longer covers Pakistan on-site roles or LinkedIn/Indeed/Glassdoor
-   postings (JSearch was the only key-less-of-scraping way to get those —
-   actually scraping those sites would violate their terms of service and
-   risk an account ban, which this project deliberately avoids), and the
-   camera/CCTV section will typically come back close to empty since We
-   Work Remotely is a general remote-tech board. All three disabled
-   fetchers are still defined in the module in case any of them are worth
-   re-enabling later. No auto-apply — you review the digest and apply (and
-   send your own CV) yourself.
+2. **`job_alert.yml`** — once a day, emails you a digest of Frontend
+   Developer / JavaScript / HTML / CSS / C# / .NET / MS SQL jobs. Pulls
+   from **We Work Remotely** only (free, no signup) — Jooble, RemoteOK,
+   and JSearch were all disabled by request after returning too many
+   irrelevant or pay-to-apply scam listings even with relevance filtering
+   (see `scripts/job_alert.py` module docstring), and the camera/CCTV
+   monitoring category was dropped entirely by request. This means the
+   digest no longer covers Pakistan on-site roles or LinkedIn/Indeed/
+   Glassdoor postings (JSearch was the only key-less-of-scraping way to
+   get those — actually scraping those sites would violate their terms of
+   service and risk an account ban, which this project deliberately
+   avoids). All three disabled fetchers are still defined in the module in
+   case any of them are worth re-enabling later. No auto-apply — you
+   review the digest and apply (and send your own CV) yourself.
 
 Both run on GitHub Actions, so your PC doesn't need to be on.
 
@@ -115,10 +113,8 @@ waiting for the schedule.
 - **Post times**: edit the `cron` lines in `.github/workflows/post_linkedin.yml`
   (times are in UTC; PKT = UTC+5).
 - **Job search terms**: with only We Work Remotely active, edit
-  `FRONTEND_MATCH_KEYWORDS` / `CAMERA_MATCH_KEYWORDS` in
-  `.github/workflows/job_alert.yml` to control what counts as a relevant
-  match. (`JOB_KEYWORDS` / `JOB_LOCATIONS` / `CAMERA_JOB_KEYWORDS` /
-  `CAMERA_JOB_LOCATIONS` are unused while Jooble/JSearch stay disabled.)
+  `FRONTEND_MATCH_KEYWORDS` in `.github/workflows/job_alert.yml` to control
+  what counts as a relevant match.
 
 ## Notes
 
