@@ -75,7 +75,18 @@ def fetch_jobs(api_key: str, keywords: str, location: str) -> list[dict]:
         timeout=30,
     )
     response.raise_for_status()
-    return response.json().get("jobs", [])
+    jobs = []
+    for item in response.json().get("jobs", []):
+        jobs.append(
+            {
+                "title": item.get("title", "Untitled"),
+                "company": item.get("company", "Unknown company"),
+                "location": item.get("location", ""),
+                "link": item.get("link", ""),
+                "description": _strip_html(item.get("snippet", "")),
+            }
+        )
+    return jobs
 
 
 def fetch_jobs_jsearch(api_key: str, keywords: str, location: str) -> list[dict]:
@@ -102,6 +113,7 @@ def fetch_jobs_jsearch(api_key: str, keywords: str, location: str) -> list[dict]
                 "company": item.get("employer_name", "Unknown company"),
                 "location": location,
                 "link": item.get("job_apply_link") or item.get("job_google_link", ""),
+                "description": _strip_html(item.get("job_description", "")),
             }
         )
     return jobs
@@ -130,8 +142,7 @@ def _relevant(title: str, description: str, patterns: list[re.Pattern]) -> bool:
     return sum(1 for p in patterns if p.search(description)) >= 2
 
 
-def fetch_remoteok(match_keywords: list[str]) -> list[dict]:
-    patterns = _compile_keyword_patterns(match_keywords)
+def fetch_remoteok() -> list[dict]:
     headers = {"User-Agent": "Mozilla/5.0 (compatible; job-alert/1.0)"}
     response = requests.get(REMOTEOK_URL, headers=headers, timeout=30)
     response.raise_for_status()
@@ -141,23 +152,19 @@ def fetch_remoteok(match_keywords: list[str]) -> list[dict]:
     for item in data:
         if not isinstance(item, dict) or "position" not in item:
             continue  # first element is a metadata blob, not a listing
-        title = item.get("position", "")
-        description = _strip_html(item.get("description", ""))
-        if not _relevant(title, description, patterns):
-            continue
         jobs.append(
             {
-                "title": title,
+                "title": item.get("position", ""),
                 "company": item.get("company", "Unknown company"),
                 "location": "Remote",
                 "link": item.get("url", ""),
+                "description": _strip_html(item.get("description", "")),
             }
         )
     return jobs
 
 
-def fetch_weworkremotely(match_keywords: list[str]) -> list[dict]:
-    patterns = _compile_keyword_patterns(match_keywords)
+def fetch_weworkremotely() -> list[dict]:
     response = requests.get(WWR_RSS_URL, timeout=30)
     response.raise_for_status()
     root = ET.fromstring(response.content)
@@ -167,8 +174,6 @@ def fetch_weworkremotely(match_keywords: list[str]) -> list[dict]:
         title = (item.findtext("title") or "").strip()
         link = (item.findtext("link") or "").strip()
         description = _strip_html(item.findtext("description") or "")
-        if not _relevant(title, description, patterns):
-            continue
         # WWR titles are formatted "Company: Job Title"
         company, sep, job_title = title.partition(":")
         jobs.append(
@@ -177,6 +182,7 @@ def fetch_weworkremotely(match_keywords: list[str]) -> list[dict]:
                 "company": company.strip() if sep else "Unknown company",
                 "location": "Remote",
                 "link": link,
+                "description": description,
             }
         )
     return jobs
@@ -204,7 +210,14 @@ def fetch_category(
 ) -> list[dict]:
     """Searches one job category (e.g. primary skills, camera monitoring)
     across all configured locations and tags each result with its category
-    so the digest email can group them into sections."""
+    so the digest email can group them into sections.
+
+    Every source's raw results are filtered through the same title/
+    description relevance check (_relevant) before being included --
+    Jooble and JSearch do their own loose keyword matching server-side and
+    will happily return a job that only mentions one search term in
+    passing, so without this filter the digest fills up with irrelevant
+    results."""
     jobs: list[dict] = []
     for location in locations:
         location = location.strip()
@@ -231,13 +244,18 @@ def fetch_category(
     # RemoteOK and WWR are global remote-job boards, not location-scoped --
     # fetch each once per category instead of once per location.
     try:
-        jobs.extend(fetch_remoteok(match_keywords))
+        jobs.extend(fetch_remoteok())
     except requests.RequestException as exc:
         print(f"RemoteOK fetch failed for '{category}': {exc}", file=sys.stderr)
     try:
-        jobs.extend(fetch_weworkremotely(match_keywords))
+        jobs.extend(fetch_weworkremotely())
     except requests.RequestException as exc:
         print(f"We Work Remotely fetch failed for '{category}': {exc}", file=sys.stderr)
+
+    patterns = _compile_keyword_patterns(match_keywords)
+    jobs = [
+        job for job in jobs if _relevant(job.get("title", ""), job.get("description", ""), patterns)
+    ]
 
     for job in jobs:
         job["category"] = category
