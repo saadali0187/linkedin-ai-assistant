@@ -3,5 +3,10 @@
     "topic": "fallback",
     "headline": "Branch names and commit messages are documentation. 'fix stuff' tells the next engineer --",
     "visual_concept": "dashboard"
+  },
+  {
+    "topic": "fallback",
+    "headline": "The CSS Grid `fr` unit is deceptively simple and genuinely changes how you think about lay",
+    "visual_concept": "code_editor"
   }
 ]
