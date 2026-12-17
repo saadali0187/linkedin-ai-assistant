@@ -1,13 +1,18 @@
 """Generates a branded quote-card PNG from a post's text, so every LinkedIn
 post can carry an image without any hand-picked artwork or paid image API.
 
-Style: one consistent dark gradient background with soft blurred accent
-shapes, a dark elevated card (drop shadow, a lighter shade of the same
-background tone -- not white) holding the insight, and a plain "Follow Saad
-Ali" signature line in a shaded tint of the background color, so every card
-reads as the same consistent personal-brand series. Pillow only -- no 3D
-renderer / paid image API involved.
+Style: a dark gradient background with soft blurred accent shapes, a dark
+elevated card (drop shadow, a lighter shade of the same background tone --
+not white) holding the insight, and a plain "Follow Saad Ali" signature line
+in a shaded tint of the background color. The hue is randomized on every
+call (see _random_theme()) so the color never repeats on a fixed cycle,
+while saturation/lightness stay in a fixed dark-and-muted range so every
+card still looks like the same professional series regardless of hue.
+Pillow only -- no 3D renderer / paid image API involved.
 """
+
+import colorsys
+import random
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -17,9 +22,25 @@ CARD_RADIUS = 36
 
 FOLLOW_TEXT = "Follow Saad Ali"
 
-# Single fixed theme -- every card uses the same background so the series
-# looks consistent instead of jumping between colors post to post.
-THEME = {"top": "#0B1220", "bottom": "#15335C", "accent": "#5EA8FF"}
+
+def _hsl_to_hex(hue: float, saturation: float, lightness: float) -> str:
+    r, g, b = colorsys.hls_to_rgb((hue % 360) / 360, lightness, saturation)
+    return "#{:02X}{:02X}{:02X}".format(round(r * 255), round(g * 255), round(b * 255))
+
+
+def _random_theme() -> dict[str, str]:
+    """Picks a fresh random hue and derives top/bottom/accent from it, so
+    the palette is different every time this runs instead of cycling
+    through a fixed list -- but saturation/lightness stay fixed so every
+    card is still a dark gradient with a bright accent, never neon or
+    washed out."""
+    hue = random.uniform(0, 360)
+    accent_hue = hue + random.uniform(20, 45) * random.choice([1, -1])
+    return {
+        "top": _hsl_to_hex(hue, 0.45, 0.08),
+        "bottom": _hsl_to_hex(hue, 0.55, 0.23),
+        "accent": _hsl_to_hex(accent_hue, 0.65, 0.63),
+    }
 
 FONT_BOLD_CANDIDATES = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -78,18 +99,19 @@ def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFon
 
 
 def generate_post_image(text: str, output_path: str) -> None:
-    accent_rgb = _hex_to_rgb(THEME["accent"])
-    bottom_rgb = _hex_to_rgb(THEME["bottom"])
+    theme = _random_theme()
+    accent_rgb = _hex_to_rgb(theme["accent"])
+    bottom_rgb = _hex_to_rgb(theme["bottom"])
     card_color = _lighten(bottom_rgb, 0.16)  # elevated panel, same tone family -- not white
     text_color = _lighten(bottom_rgb, 0.92)  # near-white but still tinted, for contrast on the dark card
     follow_color = _lighten(bottom_rgb, 0.5)  # shaded tint of the background color itself
 
-    background = _vertical_gradient(CANVAS_SIZE, THEME["top"], THEME["bottom"]).convert("RGBA")
+    background = _vertical_gradient(CANVAS_SIZE, theme["top"], theme["bottom"]).convert("RGBA")
 
     # Soft blurred accent shapes for visual depth.
     decor = Image.new("RGBA", CANVAS_SIZE, (0, 0, 0, 0))
     decor_draw = ImageDraw.Draw(decor)
-    decor_draw.ellipse([-220, -260, 480, 420], fill=THEME["accent"] + "45")
+    decor_draw.ellipse([-220, -260, 480, 420], fill=theme["accent"] + "45")
     decor_draw.ellipse([760, 780, 1340, 1360], fill="#FFFFFF1F")
     decor = decor.filter(ImageFilter.GaussianBlur(90))
     background = Image.alpha_composite(background, decor)
