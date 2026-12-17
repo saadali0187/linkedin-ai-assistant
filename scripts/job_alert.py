@@ -142,6 +142,38 @@ def _relevant(title: str, description: str, patterns: list[re.Pattern]) -> bool:
     return sum(1 for p in patterns if p.search(description)) >= 2
 
 
+# Phrases that show up almost exclusively in pay-to-apply / MLM scam
+# postings, not real job ads. A legitimate employer never asks a candidate
+# to pay a fee, make a "deposit", or "invest" to get hired -- aggregators
+# like Jooble pull from low-quality boards that mix these in, so they're
+# filtered out here regardless of how well they otherwise match keywords.
+_SCAM_PATTERNS = [re.compile(p, re.IGNORECASE) for p in [
+    r"registration fee",
+    r"processing fee",
+    r"training fee",
+    r"joining fee",
+    r"refundable (fee|deposit)",
+    r"security deposit",
+    r"small investment",
+    r"initial investment",
+    r"investment required",
+    r"pay (a |an |)fee",
+    r"advance payment",
+    r"upfront payment",
+    r"deposit (is |)required",
+    r"\bmlm\b",
+    r"network marketing",
+    r"pyramid scheme",
+    r"unlimited earning",
+    r"earn (rs\.?|pkr|\$)\s*\d",
+]]
+
+
+def _is_scam(title: str, description: str) -> bool:
+    text = f"{title} {description}"
+    return any(p.search(text) for p in _SCAM_PATTERNS)
+
+
 def fetch_remoteok() -> list[dict]:
     headers = {"User-Agent": "Mozilla/5.0 (compatible; job-alert/1.0)"}
     response = requests.get(REMOTEOK_URL, headers=headers, timeout=30)
@@ -254,7 +286,10 @@ def fetch_category(
 
     patterns = _compile_keyword_patterns(match_keywords)
     jobs = [
-        job for job in jobs if _relevant(job.get("title", ""), job.get("description", ""), patterns)
+        job
+        for job in jobs
+        if _relevant(job.get("title", ""), job.get("description", ""), patterns)
+        and not _is_scam(job.get("title", ""), job.get("description", ""))
     ]
 
     for job in jobs:
