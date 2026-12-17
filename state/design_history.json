@@ -18,5 +18,10 @@
     "topic": "fallback",
     "headline": "A good README is a frontend skill, not a documentation afterthought. If a teammate can't r",
     "visual_concept": "glass_card"
+  },
+  {
+    "topic": "fallback",
+    "headline": "`const` and `let` over `var` isn't a style preference, it's a bug-prevention strategy. Blo",
+    "visual_concept": "abstract_geometric"
   }
 ]
