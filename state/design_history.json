@@ -13,5 +13,10 @@
     "topic": "fallback",
     "headline": "The frontend work I'm proudest of was never the flashiest. It's the UI that just quietly w",
     "visual_concept": "neon_grid"
+  },
+  {
+    "topic": "fallback",
+    "headline": "A good README is a frontend skill, not a documentation afterthought. If a teammate can't r",
+    "visual_concept": "glass_card"
   }
 ]
