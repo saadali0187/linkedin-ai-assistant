@@ -18,14 +18,20 @@ no bots that violate LinkedIn's terms, no unsolicited auto-messaging):
    breaks.
 2. **`job_alert.yml`** — once a day, emails you a digest split into two
    sections: (a) Frontend Developer / JavaScript / HTML / CSS / C# / .NET /
-   MS SQL jobs in Pakistan, and (b) camera/CCTV monitoring jobs, both in
-   Pakistan and worldwide remote. Pulls from four sources: Jooble and
-   RemoteOK and We Work Remotely (all free, no signup), plus optionally
-   JSearch (via RapidAPI) which additionally surfaces LinkedIn/Indeed/
-   Glassdoor/ZipRecruiter postings — JSearch needs a free `RAPIDAPI_KEY`
-   since there's no key-less way to pull LinkedIn/Indeed listings short of
-   scraping, which this project deliberately avoids. No auto-apply — you
-   review the digest and apply (and send your own CV) yourself.
+   MS SQL jobs, and (b) camera/CCTV monitoring jobs. Pulls from **We Work
+   Remotely** only (free, no signup) — Jooble, RemoteOK, and JSearch were
+   all disabled by request after returning too many irrelevant or
+   pay-to-apply scam listings even with relevance filtering (see
+   `scripts/job_alert.py` module docstring). This means the digest no
+   longer covers Pakistan on-site roles or LinkedIn/Indeed/Glassdoor
+   postings (JSearch was the only key-less-of-scraping way to get those —
+   actually scraping those sites would violate their terms of service and
+   risk an account ban, which this project deliberately avoids), and the
+   camera/CCTV section will typically come back close to empty since We
+   Work Remotely is a general remote-tech board. All three disabled
+   fetchers are still defined in the module in case any of them are worth
+   re-enabling later. No auto-apply — you review the digest and apply (and
+   send your own CV) yourself.
 
 Both run on GitHub Actions, so your PC doesn't need to be on.
 
@@ -71,15 +77,6 @@ Sign up / log in at https://console.anthropic.com, create an API key, and
 copy it. This powers the daily topic/headline/caption generation — usage is
 tiny (one short request per post) so cost is a few cents a month at most.
 
-### 4. Get a free Jooble API key
-Sign up at https://jooble.org/api/about — takes a minute, gives you an API key
-by email.
-
-### 4b. (Optional) Get a free RapidAPI key for JSearch
-To also pull in LinkedIn/Indeed/Glassdoor job postings, sign up at
-https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch and subscribe to the
-free tier, then copy your RapidAPI key. Skip this if Jooble alone is enough.
-
 ### 5. Create a Gmail App Password
 1. Turn on 2-Step Verification on your Google account (if not already on).
 2. Go to https://myaccount.google.com/apppasswords and create an app password.
@@ -93,8 +90,6 @@ Add:
 | `LINKEDIN_ACCESS_TOKEN` | from step 3 |
 | `LINKEDIN_PERSON_URN` | from step 3 |
 | `ANTHROPIC_API_KEY` | from step 3b |
-| `JOOBLE_API_KEY` | from step 4 |
-| `RAPIDAPI_KEY` | from step 4b (optional — leave unset to skip JSearch) |
 | `GMAIL_ADDRESS` | your Gmail address |
 | `GMAIL_APP_PASSWORD` | from step 5 |
 
@@ -119,11 +114,11 @@ waiting for the schedule.
   topic and the image avoids repeating the last layout back-to-back.
 - **Post times**: edit the `cron` lines in `.github/workflows/post_linkedin.yml`
   (times are in UTC; PKT = UTC+5).
-- **Job search terms**: edit `JOB_KEYWORDS` / `JOB_LOCATIONS` (primary skills,
-  used by Jooble/JSearch) and `CAMERA_JOB_KEYWORDS` / `CAMERA_JOB_LOCATIONS`
-  (camera/CCTV monitoring) in `.github/workflows/job_alert.yml`. The
-  `FRONTEND_MATCH_KEYWORDS` / `CAMERA_MATCH_KEYWORDS` variables in the same
-  file control what counts as a relevant match on RemoteOK/We Work Remotely.
+- **Job search terms**: with only We Work Remotely active, edit
+  `FRONTEND_MATCH_KEYWORDS` / `CAMERA_MATCH_KEYWORDS` in
+  `.github/workflows/job_alert.yml` to control what counts as a relevant
+  match. (`JOB_KEYWORDS` / `JOB_LOCATIONS` / `CAMERA_JOB_KEYWORDS` /
+  `CAMERA_JOB_LOCATIONS` are unused while Jooble/JSearch stay disabled.)
 
 ## Notes
 

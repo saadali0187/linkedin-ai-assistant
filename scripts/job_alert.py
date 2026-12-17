@@ -3,48 +3,56 @@ digest through Gmail SMTP. No LinkedIn scraping/auto-apply involved -- this
 only finds and lists matching jobs; you review and apply yourself.
 
 Sources:
-    - Jooble              always on, free key required
-    - JSearch (RapidAPI)   optional -- also surfaces LinkedIn/Indeed/Glassdoor,
-                           needs a RAPIDAPI_KEY (free signup required, there's
-                           no key-less way to pull LinkedIn/Indeed listings
-                           short of scraping, which this project deliberately
-                           does not do). RapidAPI retired JSearch's old
-                           GET /search in Oct 2026 in favor of /search-v2,
-                           which has been noticeably slower (~90s+ per
-                           request) -- failures here don't break the other
-                           sources, each call is wrapped in try/except.
-    - RemoteOK             always on, free public API, no key needed
+    - Jooble               DISABLED -- user reported consistently low-quality/
+                           irrelevant results even after relevance filtering,
+                           so this source is no longer queried. fetch_jobs()
+                           is kept in the module in case it's worth
+                           re-enabling later with stricter filtering.
+    - RemoteOK              DISABLED -- same reason as Jooble.
+    - JSearch (RapidAPI)   DISABLED -- this was the only key-less-of-scraping
+                           way to surface LinkedIn/Indeed/Glassdoor listings
+                           (actually scraping those sites would violate their
+                           terms of service and risks an account ban, which
+                           this project deliberately avoids), but the user
+                           chose to turn it off too rather than keep paying
+                           for/trusting it. fetch_jobs_jsearch() is kept in
+                           the module in case it's worth re-enabling later.
     - We Work Remotely     always on, free public RSS feed, no key needed
 
-Coverage note: RemoteOK/WWR are tech-remote-work boards, so they rarely (if
-ever) carry camera/CCTV monitoring listings -- that category leans on Jooble
-(and JSearch, if enabled) for real results. This is a coverage gap in what
-these free boards carry, not a bug.
+Coverage note: with Jooble, RemoteOK, and JSearch all disabled, We Work
+Remotely -- a remote-tech-jobs board -- is the only source left. It almost
+never carries Pakistan on-site roles, LinkedIn/Indeed/Glassdoor listings, or
+camera/CCTV monitoring jobs, so in practice the "Camera / CCTV Monitoring"
+section of the digest will typically come back empty and the "Frontend
+Developer" section will only surface remote-friendly tech roles. This is an
+intentional tradeoff the user made for a smaller, cleaner set of results
+over broader but noisier coverage -- not a bug.
 
 Searches two independent categories and lists each in its own section of the
 digest: your primary skill set, and camera/CCTV monitoring roles (both in
 Pakistan and worldwide remote).
 
 Required environment variables:
-    JOOBLE_API_KEY     - free key from https://jooble.org/api/about
     GMAIL_ADDRESS      - sender + recipient Gmail address
     GMAIL_APP_PASSWORD - Gmail App Password (not your normal password)
 
 Optional:
-    JOB_KEYWORDS            - default: "Frontend Developer JavaScript HTML CSS C# .NET MS SQL"
-    JOB_LOCATIONS           - comma-separated, default: "Pakistan"
-    FRONTEND_MATCH_KEYWORDS - comma-separated, used to filter RemoteOK/WWR
-                              listings, default:
+    JOB_KEYWORDS            - unused while Jooble/JSearch are disabled, kept
+                              for when they're re-enabled. Default:
+                              "Frontend Developer JavaScript HTML CSS C# .NET MS SQL"
+    JOB_LOCATIONS           - unused while Jooble/JSearch are disabled.
+                              Comma-separated, default: "Pakistan"
+    FRONTEND_MATCH_KEYWORDS - comma-separated, used to filter WWR listings,
+                              default:
                               "frontend,javascript,html,css,react,c#,.net,asp.net,sql server,mssql"
-    CAMERA_JOB_KEYWORDS     - default: "CCTV Monitoring Camera Operator Remote Surveillance Security Monitoring"
-    CAMERA_JOB_LOCATIONS    - comma-separated, default: "Pakistan,Remote"
-    CAMERA_MATCH_KEYWORDS   - comma-separated, used to filter RemoteOK/WWR
-                              listings, default:
+    CAMERA_JOB_KEYWORDS     - unused while Jooble/JSearch are disabled.
+                              Default: "CCTV Monitoring Camera Operator Remote Surveillance Security Monitoring"
+    CAMERA_JOB_LOCATIONS    - unused while Jooble/JSearch are disabled.
+                              Comma-separated, default: "Pakistan,Remote"
+    CAMERA_MATCH_KEYWORDS   - comma-separated, used to filter WWR listings,
+                              default:
                               "cctv,surveillance camera,security camera,camera operator,video surveillance,camera monitoring"
     ALERT_TO       - recipient email, defaults to GMAIL_ADDRESS
-    RAPIDAPI_KEY   - free key from https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch
-                     enables the JSearch source, which also surfaces LinkedIn
-                     job postings alongside Indeed/Glassdoor/etc.
 """
 
 import os
@@ -245,53 +253,16 @@ def dedupe_jobs(jobs: list[dict]) -> list[dict]:
     return unique
 
 
-def fetch_category(
-    category: str,
-    jooble_key: str,
-    rapidapi_key: str,
-    keywords: str,
-    locations: list[str],
-    match_keywords: list[str],
-) -> list[dict]:
+def fetch_category(category: str, match_keywords: list[str]) -> list[dict]:
     """Searches one job category (e.g. primary skills, camera monitoring)
-    across all configured locations and tags each result with its category
-    so the digest email can group them into sections.
+    and tags each result with its category so the digest email can group
+    them into sections.
 
-    Every source's raw results are filtered through the same title/
-    description relevance check (_relevant) before being included --
-    Jooble and JSearch do their own loose keyword matching server-side and
-    will happily return a job that only mentions one search term in
-    passing, so without this filter the digest fills up with irrelevant
-    results."""
+    Jooble, RemoteOK, and JSearch are all disabled (see module docstring)
+    -- only We Work Remotely runs. Results are still filtered through the
+    same title/description relevance check (_relevant) used when there
+    were multiple sources, since WWR's own category pages are broad."""
     jobs: list[dict] = []
-    for location in locations:
-        location = location.strip()
-        if location.lower() == "remote":
-            # "Remote" isn't a real place Jooble understands as a location -
-            # leave location blank to search worldwide and push "remote"
-            # into the keywords so results are filtered to remote roles.
-            search_location = ""
-            search_keywords = f"{keywords} remote"
-        else:
-            search_location = location
-            search_keywords = keywords
-        try:
-            jobs.extend(fetch_jobs(jooble_key, search_keywords, search_location))
-        except requests.RequestException as exc:
-            print(f"Jooble fetch failed for '{category}' in '{location}': {exc}", file=sys.stderr)
-
-        if rapidapi_key:
-            try:
-                jobs.extend(fetch_jobs_jsearch(rapidapi_key, search_keywords, search_location))
-            except requests.RequestException as exc:
-                print(f"JSearch fetch failed for '{category}' in '{location}': {exc}", file=sys.stderr)
-
-    # RemoteOK and WWR are global remote-job boards, not location-scoped --
-    # fetch each once per category instead of once per location.
-    try:
-        jobs.extend(fetch_remoteok())
-    except requests.RequestException as exc:
-        print(f"RemoteOK fetch failed for '{category}': {exc}", file=sys.stderr)
     try:
         jobs.extend(fetch_weworkremotely())
     except requests.RequestException as exc:
@@ -341,16 +312,10 @@ def send_email(gmail_address: str, app_password: str, to_address: str, body: str
 
 
 def main() -> None:
-    api_key = os.environ["JOOBLE_API_KEY"]
     gmail_address = os.environ["GMAIL_ADDRESS"]
     app_password = os.environ["GMAIL_APP_PASSWORD"]
     to_address = os.environ.get("ALERT_TO", gmail_address)
-    rapidapi_key = os.environ.get("RAPIDAPI_KEY", "")
 
-    keywords = os.environ.get(
-        "JOB_KEYWORDS", "Frontend Developer JavaScript HTML CSS C# .NET MS SQL"
-    )
-    locations = os.environ.get("JOB_LOCATIONS", "Pakistan").split(",")
     frontend_match_keywords = [
         k.strip().lower()
         for k in os.environ.get(
@@ -359,12 +324,6 @@ def main() -> None:
         ).split(",")
         if k.strip()
     ]
-
-    camera_keywords = os.environ.get(
-        "CAMERA_JOB_KEYWORDS",
-        "CCTV Monitoring Camera Operator Remote Surveillance Security Monitoring",
-    )
-    camera_locations = os.environ.get("CAMERA_JOB_LOCATIONS", "Pakistan,Remote").split(",")
     camera_match_keywords = [
         k.strip().lower()
         for k in os.environ.get(
@@ -375,21 +334,8 @@ def main() -> None:
     ]
 
     categorized_jobs = [
-        (
-            "Frontend Developer",
-            fetch_category("Frontend Developer", api_key, rapidapi_key, keywords, locations, frontend_match_keywords),
-        ),
-        (
-            "Camera / CCTV Monitoring",
-            fetch_category(
-                "Camera / CCTV Monitoring",
-                api_key,
-                rapidapi_key,
-                camera_keywords,
-                camera_locations,
-                camera_match_keywords,
-            ),
-        ),
+        ("Frontend Developer", fetch_category("Frontend Developer", frontend_match_keywords)),
+        ("Camera / CCTV Monitoring", fetch_category("Camera / CCTV Monitoring", camera_match_keywords)),
     ]
 
     body = build_email_body(categorized_jobs)

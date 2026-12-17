@@ -20,14 +20,8 @@ jobs:
       - name: Send job alert email
         working-directory: scripts
         env:
-          JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
-          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          JOB_KEYWORDS: "Frontend Developer JavaScript HTML CSS C# .NET MS SQL"
-          JOB_LOCATIONS: "Pakistan"
           FRONTEND_MATCH_KEYWORDS: "frontend,javascript,html,css,react,c#,.net,asp.net,sql server,mssql"
-          CAMERA_JOB_KEYWORDS: "CCTV Monitoring Camera Operator Remote Surveillance Security Monitoring"
-          CAMERA_JOB_LOCATIONS: "Pakistan,Remote"
           CAMERA_MATCH_KEYWORDS: "cctv,surveillance camera,security camera,camera operator,video surveillance,camera monitoring"
         run: python job_alert.py
