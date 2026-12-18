@@ -23,5 +23,10 @@
     "topic": "fallback",
     "headline": "`const` and `let` over `var` isn't a style preference, it's a bug-prevention strategy. Blo",
     "visual_concept": "abstract_geometric"
+  },
+  {
+    "topic": "fallback",
+    "headline": "Keep a running log of every non-trivial bug you've solved and how. Six months later, that ",
+    "visual_concept": "neon_grid"
   }
 ]
