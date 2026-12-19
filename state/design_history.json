@@ -38,5 +38,10 @@
     "topic": "fallback",
     "headline": "The gap between 'works on my machine' and 'works everywhere' is almost always browser quir",
     "visual_concept": "glass_card"
+  },
+  {
+    "topic": "fallback",
+    "headline": "Animating opacity and transform feels dramatically more polished than people expect -- and",
+    "visual_concept": "dashboard"
   }
 ]
