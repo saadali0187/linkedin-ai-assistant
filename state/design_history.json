@@ -48,5 +48,10 @@
     "topic": "fallback",
     "headline": "Asking 'what problem does this actually solve for the user' before writing a line of code ",
     "visual_concept": "editorial_typography"
+  },
+  {
+    "topic": "fallback",
+    "headline": "A component with one clear job is easier to test, easier to reuse, and easier to delete la",
+    "visual_concept": "abstract_geometric"
   }
 ]
