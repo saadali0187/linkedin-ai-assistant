@@ -43,5 +43,10 @@
     "topic": "fallback",
     "headline": "Animating opacity and transform feels dramatically more polished than people expect -- and",
     "visual_concept": "dashboard"
+  },
+  {
+    "topic": "fallback",
+    "headline": "Asking 'what problem does this actually solve for the user' before writing a line of code ",
+    "visual_concept": "editorial_typography"
   }
 ]
