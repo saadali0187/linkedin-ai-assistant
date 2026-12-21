@@ -58,5 +58,10 @@
     "topic": "fallback",
     "headline": "Proper `label`, `required`, and `type` attributes handle a surprising amount of form valid",
     "visual_concept": "neon_grid"
+  },
+  {
+    "topic": "fallback",
+    "headline": "Write setup notes the moment you finish configuring something new -- not later. Later neve",
+    "visual_concept": "dashboard"
   }
 ]
