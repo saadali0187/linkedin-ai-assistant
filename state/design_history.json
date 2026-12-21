@@ -53,5 +53,10 @@
     "topic": "fallback",
     "headline": "A component with one clear job is easier to test, easier to reuse, and easier to delete la",
     "visual_concept": "abstract_geometric"
+  },
+  {
+    "topic": "fallback",
+    "headline": "Proper `label`, `required`, and `type` attributes handle a surprising amount of form valid",
+    "visual_concept": "neon_grid"
   }
 ]
