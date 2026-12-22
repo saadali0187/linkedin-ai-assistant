@@ -63,5 +63,10 @@
     "topic": "fallback",
     "headline": "Write setup notes the moment you finish configuring something new -- not later. Later neve",
     "visual_concept": "dashboard"
+  },
+  {
+    "topic": "fallback",
+    "headline": "The best code reviews aren't about catching syntax issues -- a linter does that. They're a",
+    "visual_concept": "neon_grid"
   }
 ]
