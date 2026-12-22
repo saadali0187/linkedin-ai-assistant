@@ -68,5 +68,10 @@
     "topic": "fallback",
     "headline": "The best code reviews aren't about catching syntax issues -- a linter does that. They're a",
     "visual_concept": "neon_grid"
+  },
+  {
+    "topic": "fallback",
+    "headline": "Shipping fast matters, but shipping a page that stays fast matters more. A performance bud",
+    "visual_concept": "abstract_geometric"
   }
 ]
