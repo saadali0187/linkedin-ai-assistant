@@ -78,5 +78,10 @@
     "topic": "fallback",
     "headline": "Most state bugs aren't state management bugs -- they're a sign that two unrelated pieces o",
     "visual_concept": "dashboard"
+  },
+  {
+    "topic": "fallback",
+    "headline": "Leaving a clear PR description and a short 'why' comment on a tricky piece of logic is a s",
+    "visual_concept": "code_editor"
   }
 ]
