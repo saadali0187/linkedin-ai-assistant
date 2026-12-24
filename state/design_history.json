@@ -83,5 +83,10 @@
     "topic": "fallback",
     "headline": "Leaving a clear PR description and a short 'why' comment on a tricky piece of logic is a s",
     "visual_concept": "code_editor"
+  },
+  {
+    "topic": "fallback",
+    "headline": "An AI coding assistant is a force multiplier, not a replacement for understanding the code",
+    "visual_concept": "dashboard"
   }
 ]
