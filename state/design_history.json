@@ -88,5 +88,10 @@
     "topic": "fallback",
     "headline": "An AI coding assistant is a force multiplier, not a replacement for understanding the code",
     "visual_concept": "dashboard"
+  },
+  {
+    "topic": "fallback",
+    "headline": "Prompt engineering for production systems isn't about finding magic words -- it's about tr",
+    "visual_concept": "editorial_typography"
   }
 ]
