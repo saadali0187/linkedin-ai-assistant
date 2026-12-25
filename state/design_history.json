@@ -98,5 +98,10 @@
     "topic": "fallback",
     "headline": "The gap between an AI demo and an AI product is error handling. Demos show the happy path;",
     "visual_concept": "code_editor"
+  },
+  {
+    "topic": "fallback",
+    "headline": "RAG isn't a shortcut around understanding your data -- a vector database full of poorly ch",
+    "visual_concept": "neon_grid"
   }
 ]
