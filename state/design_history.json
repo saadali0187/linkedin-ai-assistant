@@ -103,5 +103,10 @@
     "topic": "fallback",
     "headline": "RAG isn't a shortcut around understanding your data -- a vector database full of poorly ch",
     "visual_concept": "neon_grid"
+  },
+  {
+    "topic": "fallback",
+    "headline": "The most useful AI feature isn't the one that writes the most code -- it's the one that ca",
+    "visual_concept": "dashboard"
   }
 ]
