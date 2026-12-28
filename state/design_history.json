@@ -123,5 +123,10 @@
     "topic": "fallback",
     "headline": "The best AI-assisted developers aren't the ones who type the least -- they're the ones who",
     "visual_concept": "code_editor"
+  },
+  {
+    "topic": "fallback",
+    "headline": "Input validation isn't a security feature you bolt on later -- it's the first line you wri",
+    "visual_concept": "neon_grid"
   }
 ]
