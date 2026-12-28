@@ -128,5 +128,10 @@
     "topic": "fallback",
     "headline": "Input validation isn't a security feature you bolt on later -- it's the first line you wri",
     "visual_concept": "neon_grid"
+  },
+  {
+    "topic": "fallback",
+    "headline": "Most breaches aren't zero-days -- they're a misconfigured permission, a forgotten default ",
+    "visual_concept": "glass_card"
   }
 ]
