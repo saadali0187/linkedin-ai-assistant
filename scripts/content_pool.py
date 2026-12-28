@@ -154,3 +154,18 @@ POSTS = [
 ]
 
 FOLLOW_CTA = "Follow Saad Ali for more senior-engineer takes on code, architecture, and shipping real software."
+
+# AI posts have been measurably outperforming everything else on impressions,
+# so the fallback rotation (used when ANTHROPIC_API_KEY isn't set or the
+# Claude call fails) draws from this AI-only subset instead of the full
+# POSTS list above -- see get_post_content() in post_to_linkedin.py.
+AI_POSTS = [
+    "An AI coding assistant is a force multiplier, not a replacement for understanding the code. If you can't explain why the suggestion works, you haven't actually used it -- you've just copied it.",
+    "Prompt engineering for production systems isn't about finding magic words -- it's about treating the prompt like any other piece of code: versioned, tested, and reviewed before it ships.",
+    "The gap between an AI demo and an AI product is error handling. Demos show the happy path; products need to handle the model being confidently wrong.",
+    "RAG isn't a shortcut around understanding your data -- a vector database full of poorly chunked documents just returns confidently irrelevant context faster.",
+    "The most useful AI feature isn't the one that writes the most code -- it's the one that catches the bug you would have shipped.",
+    "Evaluating an LLM feature by vibes instead of a test set is how teams ship a regression that nobody notices until a user complains.",
+    "Hallucination isn't a bug you patch once -- it's a property of the system you design around, with verification steps for anything that matters.",
+    "The best AI-assisted developers aren't the ones who type the least -- they're the ones who review every line as carefully as if they'd written it themselves.",
+]

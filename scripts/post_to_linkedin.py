@@ -30,7 +30,7 @@ import tempfile
 import requests
 
 from content_generator import generate_content
-from content_pool import FOLLOW_CTA, POSTS
+from content_pool import AI_POSTS, FOLLOW_CTA
 from generate_image import generate_post_image
 
 STATE_DIR = os.path.join(os.path.dirname(__file__), "..", "state")
@@ -176,7 +176,7 @@ def upload_image(access_token: str, person_urn: str, image_path: str) -> str:
 
 
 def get_post_content(history: list[dict]) -> dict:
-    """Generates fresh content via Claude; falls back to the static
+    """Generates fresh content via Claude; falls back to the AI-only
     content_pool rotation if the API call fails, so a Claude outage never
     blocks the daily post."""
     used_topics = [{"topic": h["topic"], "headline": h["headline"]} for h in history[-50:]]
@@ -184,10 +184,10 @@ def get_post_content(history: list[dict]) -> dict:
         return generate_content(used_topics)
     except Exception as exc:
         print(f"Content generation failed, falling back to content pool: {exc}", file=sys.stderr)
-        post_index = read_index(POST_STATE_FILE) % len(POSTS)
-        insight = POSTS[post_index]
+        post_index = read_index(POST_STATE_FILE) % len(AI_POSTS)
+        insight = AI_POSTS[post_index]
         write_index(POST_STATE_FILE, post_index + 1)
-        return {"topic": "fallback", "headline": insight[:90], "body": insight}
+        return {"topic": "ai", "headline": insight[:90], "body": insight}
 
 
 def main() -> None:
