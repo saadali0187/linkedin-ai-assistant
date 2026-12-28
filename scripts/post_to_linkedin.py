@@ -41,37 +41,61 @@ UGC_POSTS_URL = "https://api.linkedin.com/v2/ugcPosts"
 REGISTER_UPLOAD_URL = "https://api.linkedin.com/v2/assets?action=registerUpload"
 
 # Maps a topic keyword (matched as a whole word/token against the post's
-# topic + headline + body) to a LinkedIn hashtag, so posts are discoverable
-# to people outside the current follower base, not just the existing
-# network. Falls back to a couple of generic tags if nothing specific hits.
+# topic + headline + body) to one or more LinkedIn hashtags, so posts are
+# discoverable to people outside the current follower base, not just the
+# existing network. A pattern can map to several tags (e.g. AI gets an extra
+# tag) since AI posts have been measurably outperforming everything else on
+# impressions. Falls back to generic tags only when nothing specific hits,
+# since those generic tags get noticeably less engagement.
 _HASHTAG_KEYWORDS = [
-    (r"css", "#CSS"),
-    (r"html", "#HTML"),
-    (r"javascript", "#JavaScript"),
-    (r"typescript", "#TypeScript"),
-    (r"react", "#ReactJS"),
-    (r"c#", "#CSharp"),
-    (r"\.net|dotnet", "#DotNet"),
-    (r"\bsql\b", "#SQL"),
-    (r"database", "#DatabaseDesign"),
-    (r"\bapi\b", "#APIDesign"),
-    (r"backend", "#BackendDevelopment"),
-    (r"frontend", "#FrontendDevelopment"),
-    (r"\bai\b|artificial intelligence|machine learning|\bllm\b", "#ArtificialIntelligence"),
-    (r"security|cyber", "#CyberSecurity"),
-    (r"cloud", "#CloudComputing"),
-    (r"\bgit\b|github", "#Git"),
-    (r"architecture", "#SoftwareArchitecture"),
-    (r"productiv", "#DeveloperProductivity"),
-    (r"debug", "#Debugging"),
-    (r"accessib", "#Accessibility"),
+    (r"css", ["#CSS"]),
+    (r"html", ["#HTML"]),
+    (r"javascript", ["#JavaScript"]),
+    (r"typescript", ["#TypeScript"]),
+    (r"react", ["#ReactJS"]),
+    (r"c#", ["#CSharp"]),
+    (r"\.net|dotnet", ["#DotNet"]),
+    (r"\bsql\b", ["#SQL"]),
+    (r"database", ["#DatabaseDesign"]),
+    (r"\bapi\b", ["#APIDesign"]),
+    (r"backend", ["#BackendDevelopment"]),
+    (r"frontend", ["#FrontendDevelopment"]),
+    (
+        r"\bai\b|artificial intelligence|machine learning|\bllm\b|\bllms\b|"
+        r"prompt|\brag\b|hallucinat|\bgenai\b",
+        ["#ArtificialIntelligence", "#AI"],
+    ),
+    (r"security|cyber", ["#CyberSecurity"]),
+    (r"cloud|serverless|multi-region", ["#CloudComputing"]),
+    (r"\bgit\b|github|rebas|bisect|commit", ["#Git"]),
+    (r"architecture|microservice|monolith", ["#SoftwareArchitecture"]),
+    (r"productiv|deep work|context switch|to-do", ["#DeveloperProductivity"]),
+    (r"debug", ["#Debugging"]),
+    (r"accessib", ["#Accessibility"]),
+    (r"test|\bci\b|pipeline", ["#SoftwareTesting"]),
+    (r"performance|caching|cache\b", ["#WebPerformance"]),
+    (r"docker|container|kubernetes|\bk8s\b|devops", ["#DevOps"]),
+    (r"node\.?js", ["#NodeJS"]),
+    (r"\bpython\b", ["#Python"]),
+    (r"algorithm|big-o|recursion|complexity", ["#Algorithms"]),
+    (r"data structure", ["#DataStructures"]),
+    (r"websocket", ["#WebSockets"]),
+    (r"progressive web app|\bpwa\b", ["#PWA"]),
+    (r"technical debt|postmortem|estimat|design doc", ["#SoftwareEngineering"]),
+    (r"code review|pair programming", ["#CodeReview"]),
+    (r"editor|refactor", ["#DeveloperTools"]),
+    (r"null reference|immutab|composition|pure function|stack and heap|naming", ["#ProgrammingConcepts"]),
+    (r"trend|hype cycle|low-code", ["#TechTrends"]),
 ]
 _GENERIC_HASHTAGS = ["#SoftwareEngineering", "#WebDevelopment"]
 
 
 def generate_hashtags(content: dict) -> list[str]:
     text = f"{content['topic']} {content['headline']} {content['body']}".lower()
-    matched = [tag for pattern, tag in _HASHTAG_KEYWORDS if re.search(pattern, text)]
+    matched: list[str] = []
+    for pattern, tags in _HASHTAG_KEYWORDS:
+        if re.search(pattern, text):
+            matched.extend(tags)
     # Dedupe while preserving order (a post can match the same tag twice).
     matched = list(dict.fromkeys(matched))[:4]
     for generic in _GENERIC_HASHTAGS:
