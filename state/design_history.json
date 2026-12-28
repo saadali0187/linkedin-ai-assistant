@@ -143,5 +143,10 @@
     "topic": "ai",
     "headline": "Prompt engineering for production systems isn't about finding magic words -- it's about tr",
     "visual_concept": "dashboard"
+  },
+  {
+    "topic": "ai",
+    "headline": "The gap between an AI demo and an AI product is error handling. Demos show the happy path;",
+    "visual_concept": "code_editor"
   }
 ]
