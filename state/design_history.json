@@ -138,5 +138,10 @@
     "topic": "ai",
     "headline": "An AI coding assistant is a force multiplier, not a replacement for understanding the code",
     "visual_concept": "editorial_typography"
+  },
+  {
+    "topic": "ai",
+    "headline": "Prompt engineering for production systems isn't about finding magic words -- it's about tr",
+    "visual_concept": "dashboard"
   }
 ]
