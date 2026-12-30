@@ -163,5 +163,10 @@
     "topic": "ai",
     "headline": "Evaluating an LLM feature by vibes instead of a test set is how teams ship a regression th",
     "visual_concept": "editorial_typography"
+  },
+  {
+    "topic": "ai",
+    "headline": "Hallucination isn't a bug you patch once -- it's a property of the system you design aroun",
+    "visual_concept": "dashboard"
   }
 ]
