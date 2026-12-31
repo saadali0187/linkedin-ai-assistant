@@ -168,5 +168,10 @@
     "topic": "ai",
     "headline": "Hallucination isn't a bug you patch once -- it's a property of the system you design aroun",
     "visual_concept": "dashboard"
+  },
+  {
+    "topic": "ai",
+    "headline": "The best AI-assisted developers aren't the ones who type the least -- they're the ones who",
+    "visual_concept": "neon_grid"
   }
 ]
